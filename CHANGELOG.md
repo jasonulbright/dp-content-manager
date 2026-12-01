@@ -5,6 +5,7 @@
 ### Changed
 
 - Run the bulk operations (redistribute, remove, validate) in the background. While they run, Cancel stops before the next operation, and the Result column shows what ran and what did not.
+- The window thread makes no connection to the site after Refresh. The background sessions connect themselves.
 
 ## [2026.11.22.0027] - 2026-11-22
 

@@ -571,13 +571,6 @@ function Invoke-Refresh {
             $gridStatusIssues.ItemsSource = $script:StatusIssueRows
             $txtIssueCount.Text = ('{0} issue rows' -f @($script:StatusIssueRows).Count)
 
-            # UI thread ConfigMgr connect mirror so per-action cmdlets resolve.
-            try { [void](Connect-CMSite -SiteCode $global:Prefs.SiteCode -SMSProvider $global:Prefs.SMSProvider) }
-            catch {
-                Write-Log ('UI-thread ConfigMgr connect failed: {0}' -f $_.Exception.Message) -Level ERROR -Quiet
-                Add-LogLine 'The connection for the actions failed. The log file has the details.'
-            }
-
             Update-Filter
             Update-StatusBarSummary
             Sync-FooterSite
