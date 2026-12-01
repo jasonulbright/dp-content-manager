@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- Run the bulk operations (redistribute, remove, validate) in the background. While they run, Cancel stops before the next operation, and the Result column shows what ran and what did not.
+
 ## [2026.11.22.0027] - 2026-11-22
 
 ## 2 stores per site: site settings and reports

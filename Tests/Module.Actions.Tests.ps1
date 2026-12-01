@@ -244,3 +244,27 @@ Describe 'Assert-ContentActionResult' {
         { [PSCustomObject]@{ DPName = 'a'; Success = $false; Error = 'bad' } | Assert-ContentActionResult } | Should -Throw '*a: bad*'
     }
 }
+
+Describe 'Invoke-DpBulkOperation (Q-143)' {
+    BeforeEach {
+        $script:ops = @(1..3 | ForEach-Object { [PSCustomObject]@{ DPName = "dp$_"; ContentName = "c$_"; PackageID = "MCM0000$_" } })
+        $script:state = @{ Cancel = $false; Progress = ''; Result = $null; Queue = (New-Object System.Collections.Queue) }
+    }
+
+    It 'runs every operation and reports each result' {
+        $r = Invoke-DpBulkOperation -State $script:state -Operations $script:ops -ActionText 'param($op) if ($op.DPName -eq ''dp2'') { throw ''no'' }' -ActionVerb 'Remove'
+        $r.Ok | Should -Be 2
+        $r.Failed | Should -Be 1
+        @($r.NotRun).Count | Should -Be 0
+        @($script:state.Queue.ToArray() | ForEach-Object { $_.Result }) -join ',' | Should -Be 'OK,FAIL,OK'
+    }
+
+    It 'finishes the operation in work after Cancel and starts no further one' {
+        $global:DpTestState = $script:state
+        try { $r = Invoke-DpBulkOperation -State $script:state -Operations $script:ops -ActionText 'param($op) $global:DpTestState.Cancel = $true' -ActionVerb 'Remove' }
+        finally { Remove-Variable -Name DpTestState -Scope Global }
+        $r.Ok | Should -Be 1
+        $r.NotRun -join ',' | Should -Be '1,2'
+        $script:state.Queue.Count | Should -Be 1
+    }
+}

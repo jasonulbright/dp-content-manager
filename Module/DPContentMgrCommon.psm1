@@ -638,6 +638,52 @@ function Invoke-ContentValidation {
     return $results
 }
 
+function Invoke-DpBulkOperation {
+    <#
+    .SYNOPSIS
+        Runs one content action for each operation, one at a time: the work of the bulk operation dialog.
+    .DESCRIPTION
+        The dialog runs this in a background runspace. State is the hashtable of the background work. Cancel stops before
+        the next operation; the operation that runs now finishes, so no site call is cut off. Each finished operation
+        goes to the dialog as an item with Index, Result (OK or FAIL) and Detail. State['Result'] holds Ok, Failed,
+        NotRun (indexes) and Current (the operation that was in work when the work ended without a result).
+        ActionText is the text of the action script; it gets one operation.
+    #>
+    [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification='The dialog lists the operations and the user selects Run.')]
+    param(
+        [System.Collections.IDictionary]$State,
+        [Parameter(Mandatory)][AllowEmptyCollection()][array]$Operations,
+        [Parameter(Mandatory)][string]$ActionText,
+        [Parameter(Mandatory)][string]$ActionVerb
+    )
+    $out = @{ Ok = 0; Failed = 0; NotRun = @(); Current = -1 }
+    if ($State) { $State['Result'] = $out }
+    $action = [scriptblock]::Create($ActionText)
+    for ($i = 0; $i -lt $Operations.Count; $i++) {
+        $op = $Operations[$i]
+        if (Test-SuiteWorkCancel -State $State) {
+            $out.NotRun = @($i..($Operations.Count - 1))
+            break
+        }
+        $out.Current = $i
+        if ($State) { $State['Progress'] = ('Running {0} of {1}: {2} -> {3}' -f ($i + 1), $Operations.Count, $op.ContentName, $op.DPName) }
+        $item = @{ Index = $i; Result = 'OK'; Detail = '' }
+        try {
+            & $action $op | Out-Null
+            $out.Ok++
+        }
+        catch {
+            Write-Log ('{0}: {1} on {2} failed: {3}' -f $ActionVerb, $op.ContentName, $op.DPName, $_.Exception.Message) -Level ERROR -Quiet
+            $item.Result = 'FAIL'
+            $item.Detail = 'The operation failed. The log file has the details.'
+            $out.Failed++
+        }
+        $out.Current = -1
+        Add-SuiteWorkItem -State $State -Item $item
+    }
+    return $out
+}
+
 function Assert-ContentActionResult {
     <#
     .SYNOPSIS

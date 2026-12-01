@@ -596,6 +596,97 @@ $btnRefresh.Add_Click({ Invoke-Refresh })
 # success/failure per row. Every destructive bulk action funnels through here
 # so the user always sees exactly what is about to happen before it happens.
 # =============================================================================
+$script:BulkOp = $null
+
+function Start-BulkOpWork {
+    [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification='The user selected Run in the dialog that lists the operations.')]
+    param()
+    $b = $script:BulkOp
+    if (-not $b -or $b.Work -or $script:BulkOpDone) { return }
+    try {
+        $b.Runspace = New-SuiteBgRunspace -ModulePath $__modulePath -LogPath $script:ToolLogPath
+    }
+    catch {
+        Write-Log ('{0}: the background session could not start: {1}' -f $b.Verb, $_.Exception.Message) -Level ERROR -Quiet
+        $b.Status.Text = 'The background session could not start. The log file has the details. Nothing was changed.'
+        return
+    }
+    $b.Run.IsEnabled = $false
+    $b.Close.Content = 'Cancel'
+    $b.Status.Text = 'Connecting...'
+    $operations = [object[]]@($b.Rows | ForEach-Object { $_.Op })
+    $b.Work = Start-SuiteBgWork -Runspace $b.Runspace -MaxItemsPerTick 200 `
+        -ArgumentList ([string]$global:Prefs.SiteCode), ([string]$global:Prefs.SMSProvider), $operations, $b.ActionText, $b.Verb -ScriptBlock {
+            param($State, $SiteCode, $SMSProvider, $Operations, $ActionText, $Verb)
+            if (-not (Test-CMConnection)) {
+                if (-not (Connect-CMSite -SiteCode $SiteCode -SMSProvider $SMSProvider)) { throw "Could not connect to site $SiteCode (provider $SMSProvider)." }
+            }
+            [void](Invoke-DpBulkOperation -State $State -Operations $Operations -ActionText $ActionText -ActionVerb $Verb)
+        } -OnItem {
+            param($item)
+            $row = $script:BulkOp.Rows[[int]$item.Index]
+            $row.Result = $item.Result
+            $row.Detail = $item.Detail
+            $script:BulkOp.Grid.Items.Refresh()
+        } -OnDone {
+            param($state)
+            Complete-BulkOpWork -State $state
+        }
+    $b.Progress = New-Object System.Windows.Threading.DispatcherTimer
+    $b.Progress.Interval = [TimeSpan]::FromMilliseconds(200)
+    $b.Progress.Add_Tick({
+        $w = $script:BulkOp.Work
+        if (-not $w) { return }
+        if ($w.State['Cancel']) { return }
+        $text = [string]$w.State['Progress']
+        if ($text) { $script:BulkOp.Status.Text = $text }
+    })
+    $b.Progress.Start()
+}
+
+function Request-BulkOpCancel {
+    [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification='The Cancel button of the dialog.')]
+    param()
+    $b = $script:BulkOp
+    if (-not $b -or -not $b.Work -or $b.Work.State['Cancel']) { return }
+    $b.Work.State['Cancel'] = $true
+    $b.Close.IsEnabled = $false
+    $b.Status.Text = 'Cancel requested. The operation that runs now finishes first. No further operation starts.'
+}
+
+function Complete-BulkOpWork {
+    [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification='Shows the result of the work.')]
+    param([Parameter(Mandatory)]$State)
+    $b = $script:BulkOp
+    if ($b.Progress) { $b.Progress.Stop() }
+    $b.Work = $null
+    $script:BulkOpDone = $true
+    $b.Close.Content = 'Close'
+    $b.Close.IsEnabled = $true
+    $out = $State['Result']
+    $ok = if ($out) { [int]$out.Ok } else { 0 }
+    $failed = if ($out) { [int]$out.Failed } else { 0 }
+    $total = @($b.Rows).Count
+    foreach ($row in $b.Rows) { if ($row.Result -eq '-') { $row.Result = 'NOT RUN' } }
+    if ($out -and $out.Current -ge 0) {
+        $b.Rows[[int]$out.Current].Result = 'UNKNOWN'
+        $b.Rows[[int]$out.Current].Detail = 'The work ended during this operation. Check it in the console.'
+    }
+    $b.Grid.Items.Refresh()
+    $notRun = @($b.Rows | Where-Object { $_.Result -eq 'NOT RUN' }).Count
+    if ($State['Error']) {
+        Write-Log ('{0} stopped: {1}' -f $b.Verb, $State['Error']) -Level ERROR -Quiet
+        $b.Status.Text = ('The work stopped with an error. {0} succeeded, {1} failed, {2} not run. The log file has the details.' -f $ok, $failed, $notRun)
+    }
+    elseif ($notRun -gt 0) {
+        $b.Status.Text = ('Cancelled. {0} succeeded, {1} failed, {2} not run. The Result column shows each pair.' -f $ok, $failed, $notRun)
+    }
+    else {
+        $b.Status.Text = ('Done. {0} succeeded, {1} failed. The Detail column shows each failure.' -f $ok, $failed)
+    }
+    Add-LogLine ('{0}: {1} succeeded, {2} failed, {3} not run across {4} operations.' -f $b.Verb, $ok, $failed, $notRun, $total)
+}
+
 function Show-BulkOpDialog {
     [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification='Modal dialog show / dispose; reads as a single action.')]
     param(
@@ -739,37 +830,29 @@ function Show-BulkOpDialog {
     $gridOps.ItemsSource = $script:BulkOpRows
     $txtBulkStatus.Text = ('Ready. {0} operation(s) queued.' -f $opCount)
 
+    # The operations run in a background runspace (Q-143). While they run, Close reads Cancel: the operation that runs now
+    # finishes, no further operation starts, and the dialog shows what ran and what did not. The state lives in a script
+    # variable, because the timer calls the item and end blocks from the work module.
     $script:BulkOpDone = $false
-    $btnRun.Add_Click({
-        if ($script:BulkOpDone) { return }
-        $btnRun.IsEnabled = $false
-        $okCount = 0
-        $failCount = 0
-        $i = 0
-        foreach ($row in $script:BulkOpRows) {
-            $i++
-            $txtBulkStatus.Text = ('Running {0} of {1}: {2} -> {3}' -f $i, $opCount, $row.ContentName, $row.DPName)
-            $dlg.Dispatcher.Invoke([action]{}, [System.Windows.Threading.DispatcherPriority]::Background)
-            try {
-                & $ActionScript $row.Op
-                $row.Result = 'OK'
-                $row.Detail = ''
-                $okCount++
-            } catch {
-                $row.Result = 'FAIL'
-                Write-Log ('{0}: {1} on {2} failed: {3}' -f $ActionVerb, $row.ContentName, $row.DPName, $_.Exception.Message) -Level ERROR -Quiet
-                $row.Detail = 'The operation failed. The log file has the details.'
-                $failCount++
-            }
-            $gridOps.Items.Refresh()
-        }
-        $txtBulkStatus.Text = ('Done. {0} succeeded, {1} failed. The Detail column shows each failure.' -f $okCount, $failCount)
-        Add-LogLine ('{0}: {1} succeeded, {2} failed across {3} operations.' -f $ActionVerb, $okCount, $failCount, $opCount)
-        $script:BulkOpDone = $true
+    $script:BulkOp = @{
+        Dialog = $dlg; Grid = $gridOps; Status = $txtBulkStatus; Run = $btnRun; Close = $btnClose; Rows = $script:BulkOpRows
+        Verb = $ActionVerb; ActionText = $ActionScript.ToString(); Work = $null; Runspace = $null; Progress = $null
+    }
+    $btnRun.Add_Click({ Start-BulkOpWork })
+    $btnClose.Add_Click({
+        if ($script:BulkOp.Work) { Request-BulkOpCancel; return }
+        $script:BulkOp.Dialog.DialogResult = $script:BulkOpDone
+        $script:BulkOp.Dialog.Close()
     })
-    $btnClose.Add_Click({ $dlg.DialogResult = $script:BulkOpDone; $dlg.Close() })
+    $dlg.Add_Closing({
+        param($s, $e)
+        $null = $s
+        if ($script:BulkOp -and $script:BulkOp.Work) { $e.Cancel = $true; Request-BulkOpCancel }
+    })
 
     [void]$dlg.ShowDialog()
+    if ($script:BulkOp.Runspace) { Close-SuiteBgRunspace -Runspace $script:BulkOp.Runspace }
+    $script:BulkOp = $null
     return $script:BulkOpDone
 }
 
@@ -1060,6 +1143,10 @@ $btnOptions.Add_Click({ Show-OptionsDialog })
 $global:WindowStatePath = Join-Path $PSScriptRoot 'DPContentMgr.windowstate.json'
 
 $window.Add_Closing({
+    param($s, $e)
+    $null = $s
+    # A site change in progress is not cut off: the window stays until the bulk operation has reported.
+    if ($script:BulkOp -and $script:BulkOp.Work) { $e.Cancel = $true; Request-BulkOpCancel; return }
     Save-WindowState -Window $window -Path $global:WindowStatePath -ExtraState @{ ActiveView = $script:ActiveView }
     Dispose-BgWork
     Close-SuiteBgRunspace -Runspace $script:BgRunspace

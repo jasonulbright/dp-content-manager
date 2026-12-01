@@ -32,6 +32,7 @@
         'Remove-ContentFromDP'
         'Invoke-ContentValidation'
         'Assert-ContentActionResult'
+        'Invoke-DpBulkOperation'
         'Get-RollupGlyph'
         'Get-StatusRowGlyph'
         'Format-ContentSize'
