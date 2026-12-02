@@ -1,11 +1,19 @@
 # Changelog
 
-## [Unreleased]
+## [2026.12.01.0028] - 2026-12-01
+
+## 5 changes: bulk content operations off the window thread
 
 ### Changed
 
-- Run the bulk operations (redistribute, remove, validate) in the background. While they run, Cancel stops before the next operation, and the Result column shows what ran and what did not.
-- The window thread makes no connection to the site after Refresh. The background sessions connect themselves.
+- Run redistribute, remove and validate in the background.
+- Stop bulk operations at Cancel before the next operation.
+- Show in the Result column what ran and what did not.
+- Make no site connection on the window thread after Refresh.
+
+### Fixed
+
+- End the background session thread so the process no longer crashes on exit.
 
 ## [2026.11.22.0027] - 2026-11-22
 
@@ -240,6 +248,7 @@
 ### Added
 
 - Support -WhatIf and -Confirm in Invoke-RedistributeContent, Remove-ContentFromDP and Invoke-ContentValidation.
+
 ## [2026.10.12.0012] - 2026-10-12
 
 ## 1 PowerShell 7 fix
