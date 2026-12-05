@@ -310,6 +310,21 @@ Describe 'Preferences file' {
         { Save-DpcmPreferences -Prefs @{ DarkMode = $true; SiteCode = 'X'; SMSProvider = '' } } | Should -Not -Throw
     }
 
+    It 'writes a warning to the log when the settings are not saved' {
+        Mock Write-Log { }
+        $global:PrefsPath = Join-Path $TestDrive 'warn-save'
+        New-Item -ItemType Directory -Path $global:PrefsPath | Out-Null
+        Save-DpcmPreferences -Prefs @{ DarkMode = $true; SiteCode = 'X'; SMSProvider = '' }
+        Should -Invoke Write-Log -Times 1 -Exactly -ParameterFilter { $Level -eq 'WARN' }
+    }
+
+    It 'writes no warning when the settings are saved' {
+        Mock Write-Log { }
+        $global:PrefsPath = Join-Path $TestDrive 'warn-save-ok\prefs.json'
+        Save-DpcmPreferences -Prefs @{ DarkMode = $true; SiteCode = 'X'; SMSProvider = '' }
+        Should -Invoke Write-Log -Times 0 -Exactly
+    }
+
     It 'reads a file with spaces and brackets in its path' {
         $global:PrefsPath = Join-Path $TestDrive 'my prefs [1]\p.json'
         Save-DpcmPreferences -Prefs @{ DarkMode = $true; SiteCode = 'SP'; SMSProvider = '' }
