@@ -750,7 +750,8 @@ function Show-BulkOpDialog {
                   AlternatingRowBackground="{DynamicResource MahApps.Brushes.Control.Background}"
                   RowHeaderWidth="0" BorderThickness="1"
                   BorderBrush="{DynamicResource MahApps.Brushes.Gray8}"
-                  GridLinesVisibility="Horizontal" FontSize="11">
+                  GridLinesVisibility="Horizontal" FontSize="11"
+                  ToolTip="The operations that the dialog runs, with the result of each one.">
             <DataGrid.RowStyle>
                 <Style TargetType="DataGridRow" BasedOn="{StaticResource MahApps.Styles.DataGridRow}">
                     <Style.Triggers>
@@ -773,7 +774,7 @@ function Show-BulkOpDialog {
             </DataGrid.CellStyle>
             <DataGrid.Columns>
                 <DataGridTextColumn Header="Result"   Width="80"  Binding="{Binding Result}"/>
-                <DataGridTextColumn Header="DP"       Width="2*"  Binding="{Binding DPName}"/>
+                <DataGridTextColumn Header="DP"       Width="2*"  Binding="{Binding DPName}"><DataGridTextColumn.HeaderStyle><Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource MahApps.Styles.DataGridColumnHeader}"><Setter Property="ToolTip" Value="The distribution point on which the operation runs."/></Style></DataGridTextColumn.HeaderStyle></DataGridTextColumn>
                 <DataGridTextColumn Header="Content"  Width="3*"  Binding="{Binding ContentName}"/>
                 <DataGridTextColumn Header="PackageID" Width="100" Binding="{Binding PackageID}"/>
                 <DataGridTextColumn Header="Detail"   Width="2*"  Binding="{Binding Detail}"/>
@@ -782,8 +783,8 @@ function Show-BulkOpDialog {
         <TextBlock x:Name="txtBulkStatus" Grid.Row="2" FontSize="11" Margin="0,8,0,0"
                    Foreground="{DynamicResource MahApps.Brushes.Gray1}"/>
         <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
-            <Button x:Name="btnRun"   Content="" Style="{StaticResource DialogAccentButton}" IsDefault="True" ToolTip="Run the operation on each distribution point and content pair in the list. Needs write access to the SMS Provider."/>
-            <Button x:Name="btnClose" Content="Close" Style="{StaticResource DialogButton}" IsCancel="True"/>
+            <Button x:Name="btnRun"   Content="" Style="{StaticResource DialogAccentButton}" IsDefault="True" ToolTip="Run the operation on each distribution point and content pair in the list."/>
+            <Button x:Name="btnClose" Content="Close" Style="{StaticResource DialogButton}" IsCancel="True" ToolTip="Close the dialog, or stop after the current operation while the operations run."/>
         </StackPanel>
     </Grid>
 </Controls:MetroWindow>
@@ -1053,11 +1054,11 @@ function Show-OptionsDialog {
                 <TextBlock Text="Site Code" FontSize="14" FontWeight="Bold" Margin="0,4,0,2" Foreground="{DynamicResource MahApps.Brushes.Gray1}"/>
                 <TextBox x:Name="txtSiteCode" FontSize="12" Padding="6,4,6,4"
                          Controls:TextBoxHelper.Watermark="e.g. MCM" Width="120" HorizontalAlignment="Left"
-                         ToolTip="Enter the three-character site code of the site to connect to. The app uses it for the ConfigMgr drive."/>
+                         ToolTip="Enter the three-character site code of the site to connect to."/>
                 <TextBlock Text="SMS Provider" FontSize="14" FontWeight="Bold" Margin="0,12,0,2" Foreground="{DynamicResource MahApps.Brushes.Gray1}"/>
                 <TextBox x:Name="txtSmsProvider" FontSize="12" Padding="6,4,6,4"
                          Controls:TextBoxHelper.Watermark="e.g. cm01.contoso.com"
-                         ToolTip="Enter the name or the FQDN of the SMS Provider computer. The app queries it for the distribution status."/>
+                         ToolTip="Enter the name or the FQDN of the SMS Provider computer."/>
                 <TextBlock Text="The app uses these values for the ConfigMgr drive and the WMI distribution status queries. The account that runs the app needs read access to the SMS Provider. It needs write access to redistribute or remove content."
                            FontSize="11" TextWrapping="Wrap" Margin="0,16,0,0"
                            Foreground="{DynamicResource MahApps.Brushes.Gray1}"/>
@@ -1073,8 +1074,8 @@ function Show-OptionsDialog {
         </Grid>
         <Border Grid.Row="1" Grid.ColumnSpan="3" Padding="16,12,16,12">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                <Button x:Name="btnOk"     Content="OK"     Style="{StaticResource DialogAccentButton}" IsDefault="True"/>
-                <Button x:Name="btnCancel" Content="Cancel" Style="{StaticResource DialogButton}"        IsCancel="True"/>
+                <Button x:Name="btnOk"     Content="OK"     Style="{StaticResource DialogAccentButton}" IsDefault="True" ToolTip="Save the site code and the SMS Provider, then close the dialog."/>
+                <Button x:Name="btnCancel" Content="Cancel" Style="{StaticResource DialogButton}"        IsCancel="True" ToolTip="Close the dialog and discard the changes."/>
             </StackPanel>
         </Border>
     </Grid>
