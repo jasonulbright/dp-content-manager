@@ -345,7 +345,7 @@
                               Style="{StaticResource ViewDataGrid}"
                               ColumnHeaderStyle="{StaticResource GridHeaderStyle}"
                               CellStyle="{StaticResource GridCellStyle}"
-                              ToolTip="The content objects, including objects not yet distributed, with their status on the distribution points.">
+                              ToolTip="The content objects, with their status on the distribution points, including undistributed content.">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header=""             Width="32"  Binding="{Binding StatusGlyph}"><DataGridTextColumn.HeaderStyle><Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource GridHeaderStyle}"><Setter Property="ToolTip" Value="The status of the row, shown as a symbol."/></Style></DataGridTextColumn.HeaderStyle></DataGridTextColumn>
                             <DataGridTextColumn Header="Name"         Width="2*"  Binding="{Binding Name}"/>
@@ -355,7 +355,7 @@
                             <DataGridTextColumn Header="DPs"          Width="60"  Binding="{Binding TotalDPs}"/>
                             <DataGridTextColumn Header="Installed"    Width="80"  Binding="{Binding InstalledCount}"/>
                             <DataGridTextColumn Header="Failed"       Width="70"  Binding="{Binding FailedCount}"/>
-                            <DataGridTextColumn Header="Pct OK"       Width="80"  Binding="{Binding PctComplete}"><DataGridTextColumn.HeaderStyle><Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource GridHeaderStyle}"><Setter Property="ToolTip" Value="The percent of targeted distribution points where the content is installed. A targeted point has a status row for the content."/></Style></DataGridTextColumn.HeaderStyle></DataGridTextColumn>
+                            <DataGridTextColumn Header="Pct OK"       Width="80"  Binding="{Binding PctComplete}"><DataGridTextColumn.HeaderStyle><Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource GridHeaderStyle}"><Setter Property="ToolTip" Value="The percent of distribution points with a status row for the content where it is installed."/></Style></DataGridTextColumn.HeaderStyle></DataGridTextColumn>
                         </DataGrid.Columns>
                     </DataGrid>
 
@@ -385,7 +385,7 @@
                                   ColumnHeaderStyle="{StaticResource GridHeaderStyle}"
                                   CellStyle="{StaticResource GridCellStyle}"
                                   SelectionMode="Single"
-                                  ToolTip="The distribution state of the selected content on each distribution point that has a status row for it.">
+                                  ToolTip="The distribution state of the selected content on each distribution point with a status row.">
                             <DataGrid.Columns>
                                 <DataGridTextColumn Header=""           Width="32"  Binding="{Binding StatusGlyph}"><DataGridTextColumn.HeaderStyle><Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource GridHeaderStyle}"><Setter Property="ToolTip" Value="The status of the row, shown as a symbol."/></Style></DataGridTextColumn.HeaderStyle></DataGridTextColumn>
                                 <DataGridTextColumn Header="DP"         Width="2*"  Binding="{Binding DPName}"><DataGridTextColumn.HeaderStyle><Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource GridHeaderStyle}"><Setter Property="ToolTip" Value="The distribution point that the status row belongs to."/></Style></DataGridTextColumn.HeaderStyle></DataGridTextColumn>
