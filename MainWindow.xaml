@@ -271,7 +271,7 @@
                              Height="26"
                              Margin="8,0,8,0"
                              Controls:TextBoxHelper.Watermark="Filter..."
-                             ToolTip="Show only the rows that contain the text that you enter. The prompt in the box names what the view searches."/>
+                             ToolTip="Enter text to show only the rows that contain it."/>
 
                     <ComboBox x:Name="cboStatusFilter"
                               Grid.Column="2"
@@ -306,17 +306,18 @@
                               SelectionMode="Single"
                               Style="{StaticResource ViewDataGrid}"
                               ColumnHeaderStyle="{StaticResource GridHeaderStyle}"
-                              CellStyle="{StaticResource GridCellStyle}">
+                              CellStyle="{StaticResource GridCellStyle}"
+                              ToolTip="The distribution points of the site, with their content totals and distribution status.">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header=""             Width="32"  Binding="{Binding StatusGlyph}"/>
-                            <DataGridTextColumn Header="DP"           Width="2*"  Binding="{Binding ServerName}"/>
+                            <DataGridTextColumn Header=""             Width="32"  Binding="{Binding StatusGlyph}"><DataGridTextColumn.HeaderStyle><Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource GridHeaderStyle}"><Setter Property="ToolTip" Value="The status of the row, shown as a symbol."/></Style></DataGridTextColumn.HeaderStyle></DataGridTextColumn>
+                            <DataGridTextColumn Header="DP"           Width="2*"  Binding="{Binding ServerName}"><DataGridTextColumn.HeaderStyle><Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource GridHeaderStyle}"><Setter Property="ToolTip" Value="The name of the distribution point."/></Style></DataGridTextColumn.HeaderStyle></DataGridTextColumn>
                             <DataGridTextColumn Header="Site"         Width="80"  Binding="{Binding SiteCode}"/>
                             <DataGridTextColumn Header="Total"        Width="80"  Binding="{Binding TotalContent}"/>
                             <DataGridTextColumn Header="Installed"    Width="90"  Binding="{Binding InstalledCount}"/>
                             <DataGridTextColumn Header="In Progress"  Width="100" Binding="{Binding InProgressCount}"/>
                             <DataGridTextColumn Header="Failed"       Width="80"  Binding="{Binding FailedCount}"/>
-                            <DataGridTextColumn Header="Pct OK"       Width="80"  Binding="{Binding PctComplete}"/>
-                            <DataGridTextColumn Header="Pull DP"      Width="80"  Binding="{Binding IsPullDP}"/>
+                            <DataGridTextColumn Header="Pct OK"       Width="80"  Binding="{Binding PctComplete}"><DataGridTextColumn.HeaderStyle><Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource GridHeaderStyle}"><Setter Property="ToolTip" Value="The share of the content that is installed on the distribution point, in percent."/></Style></DataGridTextColumn.HeaderStyle></DataGridTextColumn>
+                            <DataGridTextColumn Header="Pull DP"      Width="80"  Binding="{Binding IsPullDP}"><DataGridTextColumn.HeaderStyle><Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource GridHeaderStyle}"><Setter Property="ToolTip" Value="Shows True when the distribution point is a pull-distribution point."/></Style></DataGridTextColumn.HeaderStyle></DataGridTextColumn>
                         </DataGrid.Columns>
                     </DataGrid>
 
@@ -325,7 +326,8 @@
                                   ResizeDirection="Rows"/>
 
                     <TextBox x:Name="txtDPDetail" Grid.Row="2" Style="{StaticResource DetailTextStyle}"
-                             Text="Select a distribution point to see its content totals and storage analysis."/>
+                             Text="Select a distribution point to see its content totals and storage analysis."
+                             ToolTip="The content totals of the selected distribution point, and its storage when known."/>
                 </Grid>
 
                 <!-- ============================================================ -->
@@ -342,9 +344,10 @@
                               Grid.Row="0"
                               Style="{StaticResource ViewDataGrid}"
                               ColumnHeaderStyle="{StaticResource GridHeaderStyle}"
-                              CellStyle="{StaticResource GridCellStyle}">
+                              CellStyle="{StaticResource GridCellStyle}"
+                              ToolTip="The content objects, with their status on the distribution points, including undistributed content.">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header=""             Width="32"  Binding="{Binding StatusGlyph}"/>
+                            <DataGridTextColumn Header=""             Width="32"  Binding="{Binding StatusGlyph}"><DataGridTextColumn.HeaderStyle><Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource GridHeaderStyle}"><Setter Property="ToolTip" Value="The status of the row, shown as a symbol."/></Style></DataGridTextColumn.HeaderStyle></DataGridTextColumn>
                             <DataGridTextColumn Header="Name"         Width="2*"  Binding="{Binding Name}"/>
                             <DataGridTextColumn Header="Type"         Width="120" Binding="{Binding ContentType}"/>
                             <DataGridTextColumn Header="PackageID"    Width="100" Binding="{Binding PackageID}"/>
@@ -352,7 +355,7 @@
                             <DataGridTextColumn Header="DPs"          Width="60"  Binding="{Binding TotalDPs}"/>
                             <DataGridTextColumn Header="Installed"    Width="80"  Binding="{Binding InstalledCount}"/>
                             <DataGridTextColumn Header="Failed"       Width="70"  Binding="{Binding FailedCount}"/>
-                            <DataGridTextColumn Header="Pct OK"       Width="80"  Binding="{Binding PctComplete}"/>
+                            <DataGridTextColumn Header="Pct OK"       Width="80"  Binding="{Binding PctComplete}"><DataGridTextColumn.HeaderStyle><Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource GridHeaderStyle}"><Setter Property="ToolTip" Value="The percent of distribution points with a status row for the content where it is installed."/></Style></DataGridTextColumn.HeaderStyle></DataGridTextColumn>
                         </DataGrid.Columns>
                     </DataGrid>
 
@@ -381,10 +384,11 @@
                                   Style="{StaticResource ViewDataGrid}"
                                   ColumnHeaderStyle="{StaticResource GridHeaderStyle}"
                                   CellStyle="{StaticResource GridCellStyle}"
-                                  SelectionMode="Single">
+                                  SelectionMode="Single"
+                                  ToolTip="The distribution state of the selected content on each distribution point with a status row.">
                             <DataGrid.Columns>
-                                <DataGridTextColumn Header=""           Width="32"  Binding="{Binding StatusGlyph}"/>
-                                <DataGridTextColumn Header="DP"         Width="2*"  Binding="{Binding DPName}"/>
+                                <DataGridTextColumn Header=""           Width="32"  Binding="{Binding StatusGlyph}"><DataGridTextColumn.HeaderStyle><Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource GridHeaderStyle}"><Setter Property="ToolTip" Value="The status of the row, shown as a symbol."/></Style></DataGridTextColumn.HeaderStyle></DataGridTextColumn>
+                                <DataGridTextColumn Header="DP"         Width="2*"  Binding="{Binding DPName}"><DataGridTextColumn.HeaderStyle><Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource GridHeaderStyle}"><Setter Property="ToolTip" Value="The distribution point that the status row belongs to."/></Style></DataGridTextColumn.HeaderStyle></DataGridTextColumn>
                                 <DataGridTextColumn Header="State"      Width="120" Binding="{Binding StatusName}"/>
                                 <DataGridTextColumn Header="State #"    Width="80"  Binding="{Binding State}"/>
                                 <DataGridTextColumn Header="Last Status" Width="160" Binding="{Binding LastUpdate}"/>
@@ -416,10 +420,11 @@
                     <DataGrid x:Name="gridStatusIssues" Grid.Row="1"
                               Style="{StaticResource ViewDataGrid}"
                               ColumnHeaderStyle="{StaticResource GridHeaderStyle}"
-                              CellStyle="{StaticResource GridCellStyle}">
+                              CellStyle="{StaticResource GridCellStyle}"
+                              ToolTip="The content that is not in the Success state on a distribution point.">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header=""             Width="32"  Binding="{Binding StatusGlyph}"/>
-                            <DataGridTextColumn Header="DP"           Width="2*"  Binding="{Binding DPName}"/>
+                            <DataGridTextColumn Header=""             Width="32"  Binding="{Binding StatusGlyph}"><DataGridTextColumn.HeaderStyle><Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource GridHeaderStyle}"><Setter Property="ToolTip" Value="The status of the row, shown as a symbol."/></Style></DataGridTextColumn.HeaderStyle></DataGridTextColumn>
+                            <DataGridTextColumn Header="DP"           Width="2*"  Binding="{Binding DPName}"><DataGridTextColumn.HeaderStyle><Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource GridHeaderStyle}"><Setter Property="ToolTip" Value="The distribution point that the status row belongs to."/></Style></DataGridTextColumn.HeaderStyle></DataGridTextColumn>
                             <DataGridTextColumn Header="Content"      Width="3*"  Binding="{Binding ContentName}"/>
                             <DataGridTextColumn Header="Type"         Width="120" Binding="{Binding ContentType}"/>
                             <DataGridTextColumn Header="State"        Width="140" Binding="{Binding StatusName}"/>
@@ -450,7 +455,7 @@
                                    Foreground="{DynamicResource MahApps.Brushes.Gray1}"/>
                         <Button x:Name="btnCancelWork" Content="Cancel" Style="{StaticResource SquareInlineButtonStyle}"
                                 Width="100" Height="26" Margin="0,14,0,0" HorizontalAlignment="Center"
-                                ToolTip="Stop the running load. The data of the last load stays as it was."/>
+                                ToolTip="Stop the running load and keep the data of the last load."/>
                     </StackPanel>
                 </Border>
             </Grid>
@@ -472,7 +477,8 @@
                              FontFamily="Cascadia Code, Consolas, Courier New"
                              FontSize="11"
                              BorderThickness="0"
-                             Margin="4,0,4,4"/>
+                             Margin="4,0,4,4"
+                             ToolTip="The messages that the app writes while it works."/>
                 </DockPanel>
             </Border>
 
