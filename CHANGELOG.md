@@ -1,5 +1,15 @@
 # Changelog
 
+## [2026.12.12.0032] - 2026-12-12
+
+## 6 tooltips reworded in DP Content Manager
+
+### Changed
+
+- Reword 6 tooltips so every tool says the same thing in the same words.
+- Say "dialog" in the tips of dialog buttons.
+- Add tooltips to controls that had none.
+
 ## [2026.12.07.0031] - 2026-12-07
 
 ## 0 internal references left in the lexicon copy
