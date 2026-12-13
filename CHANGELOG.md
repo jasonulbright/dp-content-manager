@@ -1,5 +1,13 @@
 # Changelog
 
+## [2026.12.13.0034] - 2026-12-13
+
+## Selecting an application without content clears the status grid
+
+### Fixed
+
+- Show an empty status grid for a selected application without content.
+
 ## [2026.12.12.0033] - 2026-12-12
 
 ## 1 change: an updated shared library

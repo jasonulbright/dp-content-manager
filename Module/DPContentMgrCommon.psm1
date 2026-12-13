@@ -1116,8 +1116,10 @@ function ConvertTo-ContentPerDPRows {
     #>
     param(
         [AllowNull()][AllowEmptyCollection()]$Status,
-        [Parameter(Mandatory)][string]$PackageID
+        [Parameter(Mandatory)][AllowEmptyString()][string]$PackageID
     )
+    # An application without content has no package id, so no status row belongs to it.
+    if (-not $PackageID) { return @() }
     @(foreach ($row in @($Status)) {
         if (-not $row -or $row.PackageID -ne $PackageID) { continue }
         [PSCustomObject]@{

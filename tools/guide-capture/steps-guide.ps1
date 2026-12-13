@@ -55,8 +55,13 @@ Section 'content' {
 }
 Section 'content actions' {
   # Find a content row that has DP status rows. Each action only opens a preview dialog, which is closed without a run.
+  # The rows with content on a distribution point are below the applications, and the grid realizes only the rows that it shows.
+  $scroll = (Get-El $win 'gridContent').GetCurrentPattern([System.Windows.Automation.ScrollPattern]::Pattern)
+  $scroll.SetScrollPercent([System.Windows.Automation.ScrollPattern]::NoScroll, 100); Start-Sleep -Seconds 1
   $picked = $null
   foreach ($x in (Rows 'gridContent')) {
+    # A test object of another project is not selected, so that no dialog of the guide shows its name (D-72).
+    if (@($x.FindAll('Descendants', [System.Windows.Automation.Condition]::TrueCondition)) | Where-Object { $_.Current.Name -like '*CMCO*' }) { continue }
     # A row that cannot be selected (a row that the grid has not realized) is skipped.
     try { Select-El $x } catch { Log ('skip row: ' + $_.Exception.Message); continue }
     Start-Sleep -Milliseconds 700
