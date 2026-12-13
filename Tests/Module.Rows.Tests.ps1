@@ -233,6 +233,10 @@ Describe 'ConvertTo-ContentPerDPRows' {
         @(ConvertTo-ContentPerDPRows -Status $script:Status -PackageID 'p2').Count | Should -Be 1
     }
 
+    It 'returns no row and no error for a content object without a package id' {
+        @(ConvertTo-ContentPerDPRows -Status $script:Status -PackageID '').Count | Should -Be 0
+    }
+
     It 'returns no rows for <Name>' -ForEach @(@{ Name = 'a package without status'; Id = 'P9'; Status = $null }, @{ Name = 'no status'; Id = 'P1'; Status = @() }) {
         @(ConvertTo-ContentPerDPRows -Status $Status -PackageID $Id).Count | Should -Be 0
     }
