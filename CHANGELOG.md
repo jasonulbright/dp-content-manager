@@ -8,6 +8,10 @@
 
 - Show an empty status grid for a selected application without content.
 
+### Changed
+
+- Retake the guide images with the current application.
+
 ## [2026.12.12.0033] - 2026-12-12
 
 ## 1 change: an updated shared library
