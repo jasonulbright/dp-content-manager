@@ -89,7 +89,7 @@ function Move-MouseAway($Win) {
 }
 # -PadRight widens the image to the right, so that a tooltip that is wider than its window shows in full.
 function Shot($Win, [string]$Name, [switch]$Hover, [int]$PadRight = 0) {
-    if (-not $Hover) { Move-MouseAway $Win; if ($Win.Current.ClassName -eq 'MetroWindow') { try { (Get-El $Win 'txtLog' -Quiet).SetFocus() } catch { $null = $_ } } }
+    if (-not $Hover) { Move-MouseAway $Win; if ($Win.Current.ClassName -eq 'MetroWindow') { try { (Get-El $Win 'txtLog' -Quiet).SetFocus() } catch { $null = $_ }; Start-Sleep -Milliseconds 400; [NativeUi]::keybd_event(0x11, 0, 0, [UIntPtr]::Zero); [NativeUi]::keybd_event(0x11, 0, 2, [UIntPtr]::Zero) } }
     Start-Sleep -Milliseconds 1300
     $r = $Win.Current.BoundingRectangle
     $x = [int][Math]::Max(0, $r.X); $y = [int][Math]::Max(0, $r.Y)
