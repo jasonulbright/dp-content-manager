@@ -89,7 +89,7 @@ function Move-MouseAway($Win) {
 }
 # -PadRight widens the image to the right, so that a tooltip that is wider than its window shows in full.
 function Shot($Win, [string]$Name, [switch]$Hover, [int]$PadRight = 0) {
-    if (-not $Hover) { Move-MouseAway $Win; if ($Win.Current.ClassName -eq 'MetroWindow') { try { (Get-El $Win 'txtLog' -Quiet).SetFocus() } catch { $null = $_ }; Start-Sleep -Milliseconds 400; [NativeUi]::keybd_event(0x11, 0, 0, [UIntPtr]::Zero); [NativeUi]::keybd_event(0x11, 0, 2, [UIntPtr]::Zero) } }
+    if (-not $Hover) { Move-MouseAway $Win; if ($Win.Current.ClassName -eq 'MetroWindow') { try { (Get-El $Win 'txtLog' -Quiet).SetFocus() } catch { $null = $_ } } }
     Start-Sleep -Milliseconds 1300
     $r = $Win.Current.BoundingRectangle
     $x = [int][Math]::Max(0, $r.X); $y = [int][Math]::Max(0, $r.Y)
@@ -131,13 +131,13 @@ function Register-RunProcess($Process, [string]$Key) {
     $script:AppProcs[$Key] = $Process
     ('{0}|{1}' -f $Process.Id, $Process.StartTime.Ticks) | Add-Content -LiteralPath $script:RunLedger
 }
-# The captured app runs with its tooltips off: a tooltip that keyboard focus or a parked pointer opens would cover part of an image.
+# The captured app runs with the tooltips of enabled controls off: a tooltip that keyboard focus or a parked pointer opens would cover part
+# of an image. The app is dot-sourced, so that its functions and variables are in the same scope as when it is started by itself.
 $script:NoTips = Join-Path $PSScriptRoot 'notips.ps1'
 @(
-    'param([string]$App)'
     'Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase'
     '[System.Windows.EventManager]::RegisterClassHandler([System.Windows.FrameworkElement], [System.Windows.FrameworkElement]::ToolTipOpeningEvent, [System.Windows.Controls.ToolTipEventHandler] { if ($args[0].IsEnabled) { $args[1].Handled = $true } })'
-    '& $App'
+    '. $args[0]'
 ) | Set-Content -LiteralPath $script:NoTips -Encoding ASCII
 function Start-App([string]$Script, [string]$Title) {
     [void][NativeUi]::SetCursorPos(1900, 1060)
