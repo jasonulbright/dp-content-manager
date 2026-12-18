@@ -373,7 +373,7 @@
                             <StackPanel Orientation="Horizontal">
                                 <Button x:Name="btnRedistribute"  Content="Redistribute Failed..."  Style="{StaticResource SquareInlineButtonStyle}" MinWidth="170"
                                         ToolTip="Redistribute the selected content to each distribution point where it failed."/>
-                                <Button x:Name="btnRemoveFromDP"  Content="Remove From DP..."      Style="{StaticResource SquareInlineButtonStyle}" MinWidth="160"
+                                <Button x:Name="btnRemoveFromDP"  Content="Remove from DP..."      Style="{StaticResource SquareInlineButtonStyle}" MinWidth="160"
                                         ToolTip="Remove the selected content from the distribution points that you choose."/>
                                 <Button x:Name="btnValidate"      Content="Validate..."            Style="{StaticResource SquareInlineButtonStyle}" MinWidth="120"
                                         ToolTip="Start a content validation for the selected content."/>

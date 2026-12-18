@@ -30,7 +30,7 @@ Use it to see which distribution points have problems and how much content each 
 ### Filter the view
 
 1. Type text in the filter box. The grid matches the distribution point name.
-2. Select a status in the list: **All**, **Healthy only**, **Has failures** or **Has in-progress**.
+2. Select a status in the list: **All**, **Healthy Only**, **Has Failures** or **Has In-Progress**.
 
 ![The filter text CM01](../images/dps-filter-text.png)
 

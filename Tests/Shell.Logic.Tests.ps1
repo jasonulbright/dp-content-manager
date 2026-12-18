@@ -66,14 +66,14 @@ Describe 'Get-StatusFilterValue' {
     It 'returns the content of a combo box item' {
         Add-Type -AssemblyName PresentationFramework
         $item = New-Object System.Windows.Controls.ComboBoxItem
-        $item.Content = 'Has failures'
+        $item.Content = 'Has Failures'
         $cboStatusFilter = [PSCustomObject]@{ SelectedItem = $item }
-        Get-StatusFilterValue | Should -Be 'Has failures'
+        Get-StatusFilterValue | Should -Be 'Has Failures'
     }
 
     It 'returns a plain string item as it is' {
-        $cboStatusFilter = [PSCustomObject]@{ SelectedItem = 'Failed only' }
-        Get-StatusFilterValue | Should -Be 'Failed only'
+        $cboStatusFilter = [PSCustomObject]@{ SelectedItem = 'Failed Only' }
+        Get-StatusFilterValue | Should -Be 'Failed Only'
     }
 }
 
@@ -104,13 +104,24 @@ Describe 'Update-Filter' {
         @{ Text = 'ALPHA';     Status = 'All';             Expected = 'DP-Alpha' }
         @{ Text = '  beta  ';  Status = 'All';             Expected = 'dp-beta' }
         @{ Text = 'zzz';       Status = 'All';             Expected = '' }
-        @{ Text = '';          Status = 'Healthy only';    Expected = 'DP-Alpha' }
-        @{ Text = '';          Status = 'Has failures';    Expected = 'dp-beta' }
-        @{ Text = '';          Status = 'Has in-progress'; Expected = 'dp-gamma' }
-        @{ Text = 'dp-';       Status = 'Has failures';    Expected = 'dp-beta' }
+        @{ Text = '';          Status = 'Healthy Only';    Expected = 'DP-Alpha' }
+        @{ Text = '';          Status = 'Has Failures';    Expected = 'dp-beta' }
+        @{ Text = '';          Status = 'Has In-Progress'; Expected = 'dp-gamma' }
+        @{ Text = 'dp-';       Status = 'Has Failures';    Expected = 'dp-beta' }
         @{ Text = '';          Status = 'Unknown value';   Expected = 'DP-Alpha,dp-beta,dp-gamma' }
     ) {
         $txtFilter.Text = $Text
+        $cboStatusFilter.SelectedItem = $Status
+        Update-Filter
+        (@($gridDPs.ItemsSource) | ForEach-Object ServerName) -join ',' | Should -Be $Expected
+    }
+
+    It 'DPs view: the sentence case label "<Status>" of an earlier version still shows <Expected>' -ForEach @(
+        @{ Status = 'Healthy only';    Expected = 'DP-Alpha' }
+        @{ Status = 'Has failures';    Expected = 'dp-beta' }
+        @{ Status = 'Has in-progress'; Expected = 'dp-gamma' }
+    ) {
+        $txtFilter.Text = ''
         $cboStatusFilter.SelectedItem = $Status
         Update-Filter
         (@($gridDPs.ItemsSource) | ForEach-Object ServerName) -join ',' | Should -Be $Expected
@@ -134,8 +145,8 @@ Describe 'Update-Filter' {
 
     It 'Status Issues view: text "<Text>" and filter "<Filter>" show <Expected> and count text <Count>' -ForEach @(
         @{ Text = '';       Filter = 'All';              Expected = 'dp1,dp2,dp3,dp4'; Count = '4 issue rows' }
-        @{ Text = '';       Filter = 'Failed only';      Expected = 'dp1,dp4';         Count = '2 issue rows' }
-        @{ Text = '';       Filter = 'In progress only'; Expected = 'dp2,dp3';         Count = '2 issue rows' }
+        @{ Text = '';       Filter = 'Failed Only';      Expected = 'dp1,dp4';         Count = '2 issue rows' }
+        @{ Text = '';       Filter = 'In Progress Only'; Expected = 'dp2,dp3';         Count = '2 issue rows' }
         @{ Text = 'office'; Filter = 'All';              Expected = 'dp1';             Count = '1 issue rows' }
         @{ Text = 'dp3';    Filter = 'All';              Expected = 'dp3';             Count = '1 issue rows' }
         @{ Text = 'none';   Filter = 'All';              Expected = '';                Count = '0 issue rows' }
@@ -274,6 +285,14 @@ Describe 'Preferences file' {
         $p.SiteCode | Should -Be 'MCM'
         $p.SMSProvider | Should -Be ''
         $p.DarkMode | Should -BeTrue
+    }
+
+    It 'loads a file that an earlier version saved, with the keys and values unchanged' {
+        Set-Content -LiteralPath $global:PrefsPath -Value '{ "DarkMode": false, "SiteCode": "MCM", "SMSProvider": "cm01.contoso.com" }'
+        $p = Get-DpcmPreferences
+        $p.DarkMode | Should -BeFalse
+        $p.SiteCode | Should -Be 'MCM'
+        $p.SMSProvider | Should -Be 'cm01.contoso.com'
     }
 
     It 'ignores a key it does not know' {
