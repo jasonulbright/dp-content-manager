@@ -39,7 +39,7 @@ The AppPackager Suite launcher chooses the site. The tool keeps its site setting
 The shell uses a sidebar layout with three views and an Options modal:
 
 - **DPs** -- rollup grid for each distribution point: glyph status, distribution point, site, total content, installed, in progress, failed, % OK, Pull DP. Detail panel shows storage analysis (TotalSizeGB) for the selected distribution point.
-- **Content** -- per-content-object rollup: glyph, name, type, PackageID, size, distribution points targeted, installed, failed, % OK. Selecting a row populates a status grid for each distribution point below. Action buttons: Redistribute Failed, Remove From DP, Validate.
+- **Content** -- per-content-object rollup: glyph, name, type, PackageID, size, distribution points targeted, installed, failed, % OK. Selecting a row populates a status grid for each distribution point below. Action buttons: Redistribute Failed, Remove from DP, Validate.
 - **Status Issues** -- the triage view: every (DP, Content) row currently in a non-OK state. Multi-select + Redistribute Selected or Remove Failures for bulk remediation.
 
 ## Content Types
@@ -54,7 +54,7 @@ The shell uses a sidebar layout with three views and an Options modal:
 
 ## Bulk Operation Safety
 
-Every destructive bulk action (Redistribute, Remove From DP, Validate) opens a preview dialog showing the **full (DP, Content) impact list** before running. Select the run button (**<action> <n>**, for example **Remove 12**) to run each row with live OK / FAIL status and a short failure note for each row. The dialog's "Close" only enables AFTER the run completes. So an accidental "remove all failed across 200 distribution points" without seeing the list first is impossible.
+Every destructive bulk action (Redistribute, Remove from DP, Validate) opens a preview dialog showing the **full (DP, Content) impact list** before running. Select the run button (**<action> <n>**, for example **Remove 12**) to run each row with live OK / FAIL status and a short failure note for each row. The dialog's "Close" only enables AFTER the run completes. So an accidental "remove all failed across 200 distribution points" without seeing the list first is impossible.
 
 ## Scale-Optimized Status Queries
 
@@ -64,9 +64,9 @@ Bulk status uses a single CIM query against `SMS_PackageStatusDistPointsSummariz
 
 ## Filtering
 
-- **DPs view** -- text filter on distribution point name + status filter (All / Healthy only / Has failures / Has in-progress)
+- **DPs view** -- text filter on distribution point name + status filter (All / Healthy Only / Has Failures / Has In-Progress)
 - **Content view** -- text filter on content name or PackageID + content-type filter (All / Application / Package / SUDP / BootImage / OSImage / DriverPackage / TaskSequence)
-- **Status Issues view** -- text filter on distribution point or content name + state filter (All / Failed only / In progress only)
+- **Status Issues view** -- text filter on distribution point or content name + state filter (All / Failed Only / In Progress Only)
 
 ## Export
 

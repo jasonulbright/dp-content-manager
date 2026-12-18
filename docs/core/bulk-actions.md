@@ -8,7 +8,7 @@ The dialog shows the full list of (DP, content) pairs that the action touches. Y
 
 ## When to use it
 
-It opens when you select **Redistribute Failed...**, **Remove From DP...**, **Validate...**, **Redistribute Selected...** or **Remove Failures...**.
+It opens when you select **Redistribute Failed...**, **Remove from DP...**, **Validate...**, **Redistribute Selected...** or **Remove Failures...**.
 
 ## Requirements
 

@@ -5,7 +5,7 @@
 .DESCRIPTION
     Sidebar navigation across three views (DPs, Content, Status Issues),
     inline action bar (Refresh, filter, status filter, exports), modal
-    dialogs for Options, Redistribute, Remove From DP, Validate. Status
+    dialogs for Options, Redistribute, Remove from DP, Validate. Status
     Issues view is a triage list of every (DP, content) pair currently in
     a non-OK state.
 
@@ -295,7 +295,7 @@ function Update-ActionBarVisibility {
             $btnExportHtml.Visibility   = [System.Windows.Visibility]::Visible
             $txtFilter.Tag              = 'Filter by DP name...'
             $cboStatusFilter.Items.Clear()
-            foreach ($it in @('All','Healthy only','Has failures','Has in-progress')) {
+            foreach ($it in @('All','Healthy Only','Has Failures','Has In-Progress')) {
                 $cboItem = New-Object System.Windows.Controls.ComboBoxItem
                 $cboItem.Content = $it
                 if ($it -eq 'All') { $cboItem.IsSelected = $true }
@@ -323,7 +323,7 @@ function Update-ActionBarVisibility {
             $btnExportHtml.Visibility   = [System.Windows.Visibility]::Visible
             $txtFilter.Tag              = 'Filter by DP or content name...'
             $cboStatusFilter.Items.Clear()
-            foreach ($it in @('All','Failed only','In progress only')) {
+            foreach ($it in @('All','Failed Only','In Progress Only')) {
                 $cboItem = New-Object System.Windows.Controls.ComboBoxItem
                 $cboItem.Content = $it
                 if ($it -eq 'All') { $cboItem.IsSelected = $true }
@@ -365,9 +365,9 @@ function Update-Filter {
             $rows = $script:DPRows
             if ($needle) { $rows = @($rows | Where-Object { ([string]$_.ServerName).ToLowerInvariant().Contains($needle) }) }
             switch ($statusFilter) {
-                'Healthy only'    { $rows = @($rows | Where-Object { [int]$_.FailedCount -eq 0 -and [int]$_.InProgressCount -eq 0 }) }
-                'Has failures'    { $rows = @($rows | Where-Object { [int]$_.FailedCount -gt 0 }) }
-                'Has in-progress' { $rows = @($rows | Where-Object { [int]$_.InProgressCount -gt 0 }) }
+                'Healthy Only'    { $rows = @($rows | Where-Object { [int]$_.FailedCount -eq 0 -and [int]$_.InProgressCount -eq 0 }) }
+                'Has Failures'    { $rows = @($rows | Where-Object { [int]$_.FailedCount -gt 0 }) }
+                'Has In-Progress' { $rows = @($rows | Where-Object { [int]$_.InProgressCount -gt 0 }) }
             }
             $gridDPs.ItemsSource = $rows
         }
@@ -393,8 +393,8 @@ function Update-Filter {
                 })
             }
             switch ($statusFilter) {
-                'Failed only'      { $rows = @($rows | Where-Object { [int]$_.State -in 3,6 }) }
-                'In progress only' { $rows = @($rows | Where-Object { [int]$_.State -in 1,2,4,5,7 }) }
+                'Failed Only'      { $rows = @($rows | Where-Object { [int]$_.State -in 3,6 }) }
+                'In Progress Only' { $rows = @($rows | Where-Object { [int]$_.State -in 1,2,4,5,7 }) }
             }
             $gridStatusIssues.ItemsSource = $rows
             $txtIssueCount.Text = ('{0} issue rows' -f @($rows).Count)
@@ -893,10 +893,10 @@ $btnRedistribute.Add_Click({
 
 $btnRemoveFromDP.Add_Click({
     $sel = @($gridContent.SelectedItems)
-    if ($sel.Count -eq 0) { Add-LogLine 'Remove From DP: select one or more content rows first.'; return }
-    if (-not $script:IsConnectedFromBg) { Add-LogLine 'Remove From DP: refresh first to establish a ConfigMgr connection.'; return }
+    if ($sel.Count -eq 0) { Add-LogLine 'Remove from DP: select one or more content rows first.'; return }
+    if (-not $script:IsConnectedFromBg) { Add-LogLine 'Remove from DP: refresh first to establish a ConfigMgr connection.'; return }
     $ops = @(Get-OpsForContentToAllDPs -ContentSelection $sel)
-    if (Show-BulkOpDialog -Title 'Remove Content From DPs' -ActionVerb 'Remove' -Operations $ops -ActionScript {
+    if (Show-BulkOpDialog -Title 'Remove Content from DPs' -ActionVerb 'Remove' -Operations $ops -ActionScript {
         param($op) Assert-ContentActionResult -Result (Remove-ContentFromDP -PackageID $op.PackageID -DPName $op.DPName)
     }) { Invoke-Refresh }
 })
@@ -952,7 +952,7 @@ $btnExportCsv.Add_Click({
     $info = Get-ActiveExportRows
     if (-not $info -or @($info.Rows).Count -eq 0) { Add-LogLine 'Export CSV: nothing to export.'; return }
     $sfd = New-Object Microsoft.Win32.SaveFileDialog
-    $sfd.Filter = 'CSV files (*.csv)|*.csv'
+    $sfd.Filter = 'CSV Files (*.csv)|*.csv'
     $sfd.FileName = ('DPCM-{0}-{1}.csv' -f $info.Name, (Get-Date -Format 'yyyyMMdd-HHmmss'))
     $sfd.InitialDirectory = Resolve-DpcmReportsPath -ToolRoot $PSScriptRoot -Site $script:Site -Create
     if ($sfd.ShowDialog() -eq $true) {
@@ -965,7 +965,7 @@ $btnExportHtml.Add_Click({
     $info = Get-ActiveExportRows
     if (-not $info -or @($info.Rows).Count -eq 0) { Add-LogLine 'Export HTML: nothing to export.'; return }
     $sfd = New-Object Microsoft.Win32.SaveFileDialog
-    $sfd.Filter = 'HTML files (*.html)|*.html'
+    $sfd.Filter = 'HTML Files (*.html)|*.html'
     $sfd.FileName = ('DPCM-{0}-{1}.html' -f $info.Name, (Get-Date -Format 'yyyyMMdd-HHmmss'))
     $sfd.InitialDirectory = Resolve-DpcmReportsPath -ToolRoot $PSScriptRoot -Site $script:Site -Create
     if ($sfd.ShowDialog() -eq $true) {

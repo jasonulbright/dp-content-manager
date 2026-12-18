@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- Write the status filter entries, the file types of the save dialogs and the names of the bulk operation dialogs in Title Case. Saved settings and the names of the content and state values do not change.
+
 ## [2026.12.13.0034] - 2026-12-13
 
 ## Selecting an application without content clears the status grid

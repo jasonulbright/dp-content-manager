@@ -335,7 +335,7 @@ Describe 'No hard-coded color in a style or a template' {
 Describe 'Titles are in Title Case' {
     It 'recognizes Title Case' {
         Test-TitleCase 'Redistribute Failed...' | Should -BeTrue
-        Test-TitleCase 'Remove From DP...' | Should -BeTrue
+        Test-TitleCase 'Remove from DP...' | Should -BeTrue
         Test-TitleCase 'Export CSV' | Should -BeTrue
         Test-TitleCase 'Configuration Manager Connection' | Should -BeTrue
         Test-TitleCase 'Status issues' | Should -BeFalse
@@ -366,6 +366,54 @@ Describe 'Titles are in Title Case' {
             }
         }
         @($bad) | Should -BeNullOrEmpty
+    }
+
+    # A small word in the middle of a title stays in lower case. Test-TitleCase accepts both forms.
+    It 'keeps the small words in lower case in the middle of a title' {
+        $shell = Get-Content -LiteralPath (Join-Path $script:RepoRoot 'start-dpcontentmgr.ps1') -Raw
+        $xaml = Get-Content -LiteralPath (Join-Path $script:RepoRoot 'MainWindow.xaml') -Raw
+        $titles = @(Get-XamlTitle -Text $xaml) + @([regex]::Matches($shell, "Show-BulkOpDialog -Title '([^']+)'") | ForEach-Object { $_.Groups[1].Value })
+        $titles.Count | Should -BeGreaterThan 10
+        @($titles | Where-Object { $_ -cmatch '\s(A|An|The|And|Or|Of|To|In|On|For|Per|By|At|As|But|Nor|With|From)\s' }) | Should -BeNullOrEmpty
+    }
+
+    It 'has Title Case for every entry of the filter lists' {
+        $shell = Get-Content -LiteralPath (Join-Path $script:RepoRoot 'start-dpcontentmgr.ps1') -Raw
+        $lists = @([regex]::Matches($shell, 'foreach \(\$it in @\(([^)]*)\)\)'))
+        $lists.Count | Should -Be 3
+        $entries = foreach ($l in $lists) { [regex]::Matches($l.Groups[1].Value, "'([^']+)'") | ForEach-Object { $_.Groups[1].Value } }
+        @($entries).Count | Should -BeGreaterThan 10
+        @($entries | Where-Object { -not (Test-TitleCase $_) -or $_ -cmatch '\s(A|An|The|And|Or|Of|To|In|On|For|With|From)\s' }) | Should -BeNullOrEmpty
+    }
+
+    It 'handles every filter entry in Update-Filter' {
+        $shell = Get-Content -LiteralPath (Join-Path $script:RepoRoot 'start-dpcontentmgr.ps1') -Raw
+        foreach ($name in 'Healthy Only', 'Has Failures', 'Has In-Progress', 'Failed Only', 'In Progress Only') {
+            $shell | Should -Match ("(?m)^\s+'" + [regex]::Escape($name) + "'\s+\{")
+        }
+    }
+
+    It 'has Title Case in the file type of every save dialog filter' {
+        $shell = Get-Content -LiteralPath (Join-Path $script:RepoRoot 'start-dpcontentmgr.ps1') -Raw
+        $filters = @([regex]::Matches($shell, "\.Filter = '([^|']+?) \(\*") | ForEach-Object { $_.Groups[1].Value })
+        $filters.Count | Should -Be 2
+        @($filters | Where-Object { -not (Test-TitleCase $_) }) | Should -BeNullOrEmpty
+    }
+
+    It 'has Title Case for every field label of the detail pane' {
+        $shell = Get-Content -LiteralPath (Join-Path $script:RepoRoot 'start-dpcontentmgr.ps1') -Raw
+        $labels = @([regex]::Matches($shell, "(?m)^\s+\('([A-Za-z #]+):\s+\{0\}") | ForEach-Object { $_.Groups[1].Value })
+        $labels.Count | Should -BeGreaterThan 6
+        @($labels | Where-Object { -not (Test-TitleCase $_) }) | Should -BeNullOrEmpty
+    }
+
+    It 'has Title Case for every content type and every state name that the module supplies' {
+        $mod = Get-Content -LiteralPath (Join-Path $script:RepoRoot 'Module\DPContentMgrCommon.psm1') -Raw
+        $types = @([regex]::Matches($mod, "ContentType\s*=\s*'([^']+)'") | ForEach-Object { $_.Groups[1].Value })
+        $states = @([regex]::Matches($mod, "(?m)^\s+\d \{ '([^']+)' \}") | ForEach-Object { $_.Groups[1].Value })
+        $types.Count | Should -BeGreaterOrEqual 7
+        $states.Count | Should -Be 9
+        @(($types + $states) | Where-Object { -not (Test-TitleCase $_) }) | Should -BeNullOrEmpty
     }
 }
 

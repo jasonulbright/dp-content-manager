@@ -30,7 +30,7 @@ Use it as the triage list after a refresh: it shows only the problems.
 ### Filter the view
 
 1. Type text in the filter box. The grid matches the distribution point and the content name.
-2. Select a state in the list: **All**, **Failed only** or **In progress only**.
+2. Select a state in the list: **All**, **Failed Only** or **In Progress Only**.
 
 ### Fix the issues
 
