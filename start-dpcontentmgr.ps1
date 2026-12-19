@@ -18,7 +18,7 @@
 
 .NOTES
     ScriptName : start-dpcontentmgr.ps1
-    Version    : 2026.12.13.0034
+    Version    : 2026.12.19.0035
     Updated    : 2026-11-06
 #>
 

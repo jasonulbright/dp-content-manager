@@ -2,9 +2,15 @@
 
 ## [Unreleased]
 
+## [2026.12.19.0035] - 2026-12-19
+
+## Status filter entries and dialog names use Title Case
+
 ### Changed
 
-- Write the status filter entries, the file types of the save dialogs and the names of the bulk operation dialogs in Title Case. Saved settings and the names of the content and state values do not change.
+- Write status filter entries, save dialog file types and bulk dialog names in Title Case.
+- Update the guide images.
+- Update the shared library.
 
 ## [2026.12.13.0034] - 2026-12-13
 
