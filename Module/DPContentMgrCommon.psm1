@@ -819,11 +819,6 @@ function Export-ContentStatusCsv {
         [Parameter(Mandatory)][string]$OutputPath
     )
 
-    $parentDir = Split-Path -Path $OutputPath -Parent
-    if ($parentDir -and -not (Test-Path -LiteralPath $parentDir)) {
-        New-Item -ItemType Directory -Path $parentDir -Force | Out-Null
-    }
-
     $rows = @()
     foreach ($row in $DataTable.Rows) {
         $obj = [ordered]@{}
@@ -833,7 +828,7 @@ function Export-ContentStatusCsv {
         $rows += [PSCustomObject]$obj
     }
 
-    $rows | Export-Csv -LiteralPath $OutputPath -NoTypeInformation -Encoding UTF8
+    Export-SuiteCsv -InputObject $rows -Path $OutputPath
     Write-Log "Exported CSV to $OutputPath"
 }
 
