@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [2026.12.24.0036] - 2026-12-24
+
+## 5 fixes for CSV export and the restart from a folder with a space
+
 ### Changed
 
 - Put a quote before a CSV cell that starts like a formula.
