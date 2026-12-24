@@ -253,6 +253,21 @@ Describe 'Save-RowsAsCsv' {
         $r.Count | Should -Be 2
         $r[0].B | Should -Be 'x,y'
     }
+
+    It 'puts a quote before a text cell that starts like a formula and keeps number text' {
+        $path = Join-Path $TestDrive 'rows-formula.csv'
+        Save-RowsAsCsv -Rows @('=cmd', '@SUM(A1)', '+1+1', '-5', 'plain' | ForEach-Object { [PSCustomObject]@{ V = $_ } }) -OutputPath $path
+        (@((Import-Csv -LiteralPath $path).V) -join '|') | Should -Be "'=cmd|'@SUM(A1)|'+1+1|-5|plain"
+    }
+
+    It 'writes a UTF-8 byte order mark and replaces an existing file without a temp file' {
+        $path = Join-Path $TestDrive 'rows-replace.csv'
+        Set-Content -LiteralPath $path -Value 'old content'
+        Save-RowsAsCsv -Rows @([PSCustomObject]@{ A = 'new' }) -OutputPath $path
+        ([System.IO.File]::ReadAllBytes($path)[0..2] -join ',') | Should -Be '239,187,191'
+        (Get-Content -LiteralPath $path -Raw) | Should -Not -Match 'old content'
+        @(Get-ChildItem -LiteralPath $TestDrive -Filter 'rows-replace.csv.*.tmp').Count | Should -Be 0
+    }
 }
 
 Describe 'Preferences file' {

@@ -47,6 +47,23 @@ Describe 'Export-ContentStatusCsv' {
         Test-Path -LiteralPath $path | Should -BeTrue
     }
 
+    It 'puts a quote before a text cell that starts like a formula and keeps number text' {
+        $t = New-RollupTable -Column V -Row @(@('=cmd'), @('@SUM(A1)'), @('+1+1'), @('-5'), @('plain'))
+        $path = Join-Path $TestDrive 'formula.csv'
+        Export-ContentStatusCsv -DataTable $t -OutputPath $path
+        (@((Import-Csv -LiteralPath $path).V) -join '|') | Should -Be "'=cmd|'@SUM(A1)|'+1+1|-5|plain"
+    }
+
+    It 'writes a UTF-8 byte order mark and replaces an existing file without a temp file' {
+        $path = Join-Path $TestDrive 'replace.csv'
+        Set-Content -LiteralPath $path -Value 'old content'
+        Export-ContentStatusCsv -DataTable (New-RollupTable -Column A -Row @(, @('new'))) -OutputPath $path
+        ([System.IO.File]::ReadAllBytes($path)[0..2] -join ',') | Should -Be '239,187,191'
+        (Get-Content -LiteralPath $path -Raw) | Should -Not -Match 'old content'
+        (Import-Csv -LiteralPath $path)[0].A | Should -Be 'new'
+        @(Get-ChildItem -LiteralPath $TestDrive -Filter 'replace.csv.*.tmp').Count | Should -Be 0
+    }
+
     It 'throws on an invalid path character' {
         $t = New-RollupTable -Column A -Row @(, @('x'))
         { Export-ContentStatusCsv -DataTable $t -OutputPath (Join-Path $TestDrive 'bad|name?.csv') } | Should -Throw

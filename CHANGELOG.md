@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+### Changed
+
+- Put a quote before a CSV cell that starts like a formula.
+- Replace the CSV file in one step, so an interrupted export keeps the old file.
+
+### Fixed
+
+- Restart the tool correctly when its folder name has a space.
+
 ## [2026.12.19.0035] - 2026-12-19
 
 ## Status filter entries and dialog names use Title Case
