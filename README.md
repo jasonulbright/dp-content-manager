@@ -70,7 +70,7 @@ Bulk status uses a single CIM query against `SMS_PackageStatusDistPointsSummariz
 
 ## Export
 
-CSV and HTML export of the active view. With a site chosen, files land in the `reports` folder of the site. With no site chosen, they land under `Reports/` beside the script.
+CSV and HTML export of the active view. A CSV text value that a spreadsheet reads as a formula gets a single quote in front of it. With a site chosen, files land in the `reports` folder of the site. With no site chosen, they land under `Reports/` beside the script.
 
 ## Project Structure
 

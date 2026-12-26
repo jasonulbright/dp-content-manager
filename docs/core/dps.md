@@ -42,6 +42,8 @@ Use it to see which distribution points have problems and how much content each 
 2. In the Save As dialog, keep the name or type a new name. The folder is the `reports` folder of the site, for example `%LOCALAPPDATA%\AppPackagerData\sites\AB1\tools\dp-content-manager\reports`. With no site chosen, it is `Reports` beside the script. The name is `DPCM-DPs-<date>-<time>`.
 3. Select **Save**. The log shows `Exported CSV:` and the path.
 
+In a CSV file, a text value that a spreadsheet reads as a formula gets a single quote in front of it. A number, such as `-5`, stays as it is. The tool writes the file as UTF-8 and replaces an old file in one step, so an interrupted export keeps the old file. This applies to every CSV file that the tool writes.
+
 ![The window after an export](../images/dps-exported.png)
 
 ## Options and settings of this page
