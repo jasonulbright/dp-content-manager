@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- Never remove or change the capture lock of another owner.
+- Stop a guide capture that loses its lock, and keep other files.
+
 ## [2026.12.24.0036] - 2026-12-24
 
 ## 5 fixes for CSV export and the restart from a folder with a space
