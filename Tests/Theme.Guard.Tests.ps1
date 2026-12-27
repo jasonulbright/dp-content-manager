@@ -162,6 +162,8 @@ Describe 'Theme helpers of SuiteCommon behave and are used (a, b, d)' {
             param($Ast, [string]$Name)
             @($Ast.FindAll({ param($n) $n -is [System.Management.Automation.Language.CommandAst] -and $n.GetCommandName() -eq $Name }, $true)).Count
         }
+        # Set-ThemeForeground names WPF types. No earlier test file is needed to load them (Q-305).
+        Add-Type -AssemblyName WindowsBase, PresentationCore, PresentationFramework
         . ([scriptblock]::Create((Get-SuiteFunction 'Set-ThemeForeground').Extent.Text))
     }
 
